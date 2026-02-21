@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>樂智認知遊戲 - 旗艦整合版</title>
+    <style>
+
+#main-menu-screen .category-item {
+    height: 180px; /* 增加高度讓它更像大卡片 */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#main-menu-screen .category-icon {
+    font-size: 70px; /* 大圖示 */
+}
+
+/* 基礎設定：讓寬度自動適應螢幕 */
+.screen { 
+    max-width: 800px; /* 電腦版最大寬度，避免畫面太扁 */
+    margin: 0 auto; 
+    padding: 10px;
+}
+
+/* 圖片辨別與主選單的網格佈局優化 */
+.category-grid {
+    display: grid;
+    gap: 15px;
+    width: 95%;
+    margin: 0 auto;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 一行兩個，按鈕較大好點擊 */
+    gap: 20px;
+    width: 90%;
+    max-width: 450px;
+    margin: 20px auto;
+}
+
+.category-item {
+    background: white;
+    padding: 20px 10px;
+    border-radius: 25px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    cursor: pointer;
+    border: 3px solid #f0f0f0;
+}
+
+.category-item:active { transform: scale(0.95); }
+
+.category-icon { font-size: 60px; margin-bottom: 10px; }
+.category-label { font-size: 22px; font-weight: bold; color: #333; }
+
+        .screen { animation: fadeIn 0.5s; display: none; padding: 20px; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        body { text-align: center; font-family: "Microsoft JhengHei", sans-serif; background: #f0f4f8; margin: 0; padding-top: 20px; overflow-x: hidden; }
+        #menu-screen { display: block; padding-top: 50px; }
+        
+        .btn { 
+            padding: 20px 40px; font-size: 24px; cursor: pointer; margin: 10px; 
+            border-radius: 12px; border: none; background: white; 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; 
+        }
+        .btn:hover { transform: translateY(-3px); background: #f8f9fa; }
+        .back-btn { background: #747d8c; color: white; font-size: 18px; margin-top: 30px; }
+        .retry-btn { background: #2ed573; color: white; font-weight: bold; }
+
+        .info-bar {
+            background: white; border-radius: 20px; padding: 15px;
+            display: flex; justify-content: space-around; align-items: center;
+            width: 90%; max-width: 500px; margin: 0 auto 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .info-item { text-align: left; font-size: 18px; line-height: 1.5; }
+        .highlight { color: #4a90e2; font-weight: bold; }
+        .timer { color: #9b59b6; font-size: 28px; font-weight: bold; }
+        .pause-btn { background: #f1c40f; color: white; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: bold; border:none; }
+
+        .challenge-card {
+            background: white; width: 90%; max-width: 450px; margin: 0 auto;
+            border-radius: 30px; padding: 30px 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .emoji-display { font-size: 150px; margin: 10px 0; }
+        .answer-text { font-size: 60px; color: #d39e00; font-weight: bold; min-height: 80px; margin: 10px 0; }
+        .countdown-hint { font-size: 24px; color: #ff4757; font-weight: bold; margin-bottom: 10px; }
+        .progress-bar-bg { background: #e0e0e0; height: 10px; width: 80%; border-radius: 10px; margin: 20px auto; overflow: hidden; }
+        .progress-bar-fill { background: #4a90e2; height: 100%; width: 0%; }
+
+/* 1. 容器保持不變 */
+.grid-container { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    grid-gap: 15px; width: 90%; 
+    max-width: 400px; margin: 0 auto; 
+    background: #fff; padding: 15px; 
+    border-radius: 25px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+}
+
+/* 2. 修改：增加 transition，讓放大縮小時不會閃現，而是平滑變動 */
+.grid-box { 
+    aspect-ratio: 1 / 1; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 60px; 
+    color: white; 
+    font-weight: bold; 
+    border-radius: 15px; 
+    position: relative; 
+    cursor: pointer; 
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; /* 關鍵：平滑效果 */
+}
+
+/* 3. 顏色設定保持不變 */
+#box-1 { background: #ff7675; } 
+#box-2 { background: #55efc4; } 
+#box-3 { background: #74b9ff; }
+#box-4 { background: #a29bfe; } 
+
+/* 4. 新增：當格子被選中時的放大與發光效果 */
+.active-box {
+    transform: scale(1.1); /* 放大 1.1 倍 */
+    box-shadow: 0 0 30px #f1c40f; /* 金色外發光 */
+    z-index: 10; /* 確保放大時不會被隔壁格子擋住 */
+}
+
+/* 5. 星星圖案 */
+.active-box::after { 
+    content: "⭐"; 
+    position: absolute; 
+    font-size: 50px; 
+    animation: starPop 0.5s ease-out; /* 讓星星出現時有個彈出的感覺 */
+}
+
+/* 6. 新增：星星彈出動畫（選配，增加趣味性） */
+@keyframes starPop {
+    0% { transform: scale(0); opacity: 0; }
+    80% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 15px; width: 90%; max-width: 400px; margin: 0 auto; background: #fff; padding: 15px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .grid-box { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; font-size: 60px; color: white; font-weight: bold; border-radius: 15px; position: relative; cursor: pointer; }
+        #box-1 { background: #ff7675; } #box-2 { background: #55efc4; } #box-4 { background: #a29bfe; } #box-3 { background: #74b9ff; }
+        .active-box::after { content: "⭐"; position: absolute; font-size: 50px; }
+
+       /* 1. 翻牌卡片基礎樣式 */
+.card {
+    aspect-ratio: 1 / 1.3; 
+    background: #dfe6e9; 
+    border-radius: 15px;
+    font-size: 50px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    cursor: pointer; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s, background-color 0.3s; 
+    position: relative;
+    color: #2d3436; /* 確保 "?" 或圖案顏色清晰 */
+}
+
+/* 2. 翻開後的樣式 */
+.card.flipped { 
+    background: white; 
+    transform: rotateY(180deg); 
+}
+
+/* 3. 配對成功的樣式 */
+.card.matched { 
+    background: #55efc4; 
+    color: white; /* 配對成功後圖案變白色更顯眼 */
+    cursor: default; 
+}
+
+#memory-game-area .info-bar {
+    display: flex !important; /* 強制使用彈性佈局 */
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    min-height: 60px; /* 給予足夠高度 */
+    background: white;
+    border-radius: 15px;
+    margin-bottom: 10px;
+}
+
+/* 4. 新增：翻牌遊戲上方的提示文字樣式 */
+#memory-status {
+    font-size: 26px; /* 加大字體讓長輩看清楚 */
+    font-weight: bold;
+    color: #2c3e50;
+    display: inline-block;
+    margin: 10px 0;
+    min-height: 35px; /* 預留高度防止文字變動時畫面跳動 */
+}
+
+/* 5. 優化：調整翻牌區域的間距 */
+#memory-grid {
+    display: grid; 
+    grid-gap: 12px; 
+    width: 95%; 
+    max-width: 600px; 
+    margin: 20px auto;
+}
+        #pause-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; flex-direction: column; justify-content: center; align-items: center; color: white; }
+        #resume-countdown { font-size: 120px; font-weight: bold; color: #f1c40f; }
+
+        .result-card { background: white; padding: 40px; border-radius: 30px; width: 80%; max-width: 400px; margin: 50px auto; box-shadow: 0 15px 35px rgba(0,0,0,0.1); color: #333; }
+        #final-score { font-size: 80px; color: #ff9f43; font-weight: bold; margin: 20px 0; }
+    
+    /* --- 📱 手機版 (寬度 600px 以下) --- */
+@media (max-width: 600px) {
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr); /* 一行兩個按鈕 */
+    }
+    .emoji-display { font-size: 100px; } /* 縮小 Emoji 避免手機溢出 */
+    .btn { width: 90%; font-size: 20px; padding: 15px; } /* 按鈕變長好點擊 */
+    .category-item { height: 140px !important; } /* 縮小卡片高度 */
+    .category-icon { font-size: 50px !important; }
+}
+
+/* --- Inner Tablet 平板版 (寬度 601px ~ 1024px) --- */
+@media (min-width: 601px) and (max-width: 1024px) {
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr); /* 一行三個按鈕 */
+    }
+    .emoji-display { font-size: 130px; }
+    .category-item { height: 160px !important; }
+}
+
+/* --- 💻 電腦版 (寬度 1025px 以上) --- */
+@media (min-width: 1025px) {
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr); /* 一行三個，或四個 */
+    }
+    .screen {
+        padding-top: 40px; /* 增加上方空間 */
+    }
+}
+    
+    </style>
+</head>
+<body>
+
+<div id="phone-game-screen" class="screen">
+    <div class="info-bar">
+        <div class="info-item">得分: <span id="phone-score" class="highlight">0</span></div>
+        <div class="timer" id="phone-timer-text">02:00</div>
+        <button class="pause-btn" onclick="handleBackFromPause()">⬅️ 結束</button>
+    </div>
+
+    <div class="challenge-card" style="max-width: 400px; margin: 0 auto; padding: 20px;">
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <p style="font-size: 18px; color: #666; margin: 0;">請撥打目標號碼：</p>
+            <div id="target-phone-number" style="font-size: 32px; font-weight: bold; color: #2d3436; letter-spacing: 2px;"></div>
+        </div>
+
+        <div id="dialed-display" style="font-size: 36px; height: 50px; border-bottom: 3px solid #00b894; margin-bottom: 20px; color: #00b894; font-weight: bold; text-align: center;"></div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+            <button class="btn" onclick="pressKey('1')" style="padding: 15px; font-size: 24px;">1</button>
+            <button class="btn" onclick="pressKey('2')" style="padding: 15px; font-size: 24px;">2</button>
+            <button class="btn" onclick="pressKey('3')" style="padding: 15px; font-size: 24px;">3</button>
+            <button class="btn" onclick="pressKey('4')" style="padding: 15px; font-size: 24px;">4</button>
+            <button class="btn" onclick="pressKey('5')" style="padding: 15px; font-size: 24px;">5</button>
+            <button class="btn" onclick="pressKey('6')" style="padding: 15px; font-size: 24px;">6</button>
+            <button class="btn" onclick="pressKey('7')" style="padding: 15px; font-size: 24px;">7</button>
+            <button class="btn" onclick="pressKey('8')" style="padding: 15px; font-size: 24px;">8</button>
+            <button class="btn" onclick="pressKey('9')" style="padding: 15px; font-size: 24px;">9</button>
+            <button class="btn" onclick="clearDial()" style="padding: 15px; font-size: 20px; background: #fab1a0;">清除</button>
+            <button class="btn" onclick="pressKey('0')" style="padding: 15px; font-size: 24px;">0</button>
+            <button class="btn" onclick="checkPhone()" style="padding: 15px; font-size: 20px; background: #55efc4;">📞撥號</button>
+        </div>
+    </div>
+</div>
+
+<div id="phone-result-screen" class="screen">
+    <div class="result-card">
+        <h1>🎊 挑戰結束 🎊</h1>
+        <p style="font-size: 24px; color: #00b894; font-weight: bold;">您總共成功撥通了：</p>
+        <div style="font-size: 60px; margin: 10px 0; color: #2d3436;"><span id="final-phone-score">0</span> 通電話</div>
+        <div style="font-size: 80px; margin-bottom: 20px;">📱👏</div>
+        
+        <button onclick="startPhoneGame()" class="btn retry-btn" style="background: #00b894;">🔄 再次挑戰</button><br>
+        <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+    </div>
+</div>
+
+<div id="light-game-screen" class="screen">
+    <div class="info-bar">
+        <div class="info-item">體智活動: <span class="highlight">紅綠燈大挑戰</span></div>
+        <div class="timer" id="light-timer-text">01:00</div>
+        <button class="pause-btn" onclick="handleBackFromPause()">⬅️ 結束</button>
+    </div>
+    
+    <div class="challenge-card" id="light-container" style="transition: background 0.3s; padding: 50px 10px;">
+        <div id="light-signal" style="font-size: 150px;">🔴</div>
+        <div id="light-text" style="font-size: 60px; font-weight: bold; margin-top: 20px;">停下來！</div>
+        <div id="light-action-hint" style="font-size: 28px; color: #666; margin-top: 10px;">老師帶領長輩靜止不動</div>
+    </div>
+    
+    <p style="font-size: 20px; color: #666; margin-top: 20px;">照服員小撇步：綠燈踏步，紅燈定住！</p>
+</div>
+
+    <div id="pause-overlay">
+        <div id="pause-content">
+            <h1>⏸️ 暫停中</h1>
+            <button onclick="resumeWithCountdown()" class="btn" style="background: #2ed573; color: white;">▶️ 繼續遊戲</button><br>
+           <button onclick="handleBackFromPause()" class="btn back-btn">⬅️ 結束並回到上一頁</button>
+        </div>
+        <div id="resume-countdown" style="display:none;">3</div>
+    </div>
+
+    <div id="main-menu-screen" class="screen" style="display: block;">
+    <h1>🌟 樂智綜合訓練中心</h1>
+    <div class="category-grid">
+        <div class="category-item" onclick="showSubMenu('brain')" style="background: #e1f5fe;">
+            <div class="category-icon">🧠</div>
+            <div class="category-label">腦力激盪</div>
+        </div>
+        <div class="category-item" onclick="showSubMenu('body-logic')" style="background: #fff3e0;">
+            <div class="category-icon">⚡</div>
+            <div class="category-label">體智活動</div>
+        </div>
+        <div class="category-item" style="background: #f1f8e9; opacity: 0.6;">
+            <div class="category-icon">🏃</div>
+            <div class="category-label">體適能(開發中)</div>
+        </div>
+        <div class="category-item" style="background: #fce4ec; opacity: 0.6;">
+            <div class="category-icon">🎤</div>
+            <div class="category-label">唱歌(開發中)</div>
+        </div>
+    </div>
+</div>
+
+<div id="brain-menu-screen" class="screen">
+    <h2>🧠 腦力激盪</h2>
+    <button onclick="showCategoryMenu()" class="btn" style="background: #4a90e2; color: white;">🖼️ 圖片辨別挑戰</button>
+    <button onclick="startMemoryGame()" class="btn" style="background: #a29bfe; color: white;">🎴 翻牌配對</button>
+    <button onclick="startCountGame()" class="btn" style="background: #55efc4;">🔢 數量挑戰</button>
+    <button onclick="startPhoneGame()" class="btn" style="background: #00cec9; color: white;">📞 電話撥號遊戲</button>
+    <br>
+    <button onclick="showMainMenu()" class="btn back-btn">⬅️ 回上一頁</button>
+</div>
+
+<div id="body-logic-menu-screen" class="screen">
+    <h2>⚡ 體智活動</h2>
+    <button onclick="startLightGame()" class="btn" style="background: #2ed573; color: white;">🚦 紅綠燈大挑戰</button>
+    <button onclick="startRhythm()" class="btn" style="background: #ecbbe2ff;">🥁 節奏拍手</button>
+    <button onclick="startBodyGame()" class="btn" style="background: #f1d7a6ff;">🧘 健康動動操</button>
+    <button onclick="startDrumGame()" class="btn" style="background: #aa4f00ff; color: white;">🥁 節奏擊鼓王</button>
+    <br>
+    <button onclick="showMainMenu()" class="btn back-btn">⬅️ 回上一頁</button>
+</div>
+
+<div id="category-screen" class="screen">
+    <h2>🖼️ 請選擇圖片類型</h2>
+    <div class="category-grid">
+        <div class="category-item" onclick="enterChallenge('fruit', '水果')">
+            <div class="category-icon">🍎</div>
+            <div class="category-label">水果</div>
+        </div>
+        <div class="category-item" onclick="enterChallenge('animal', '動物')">
+            <div class="category-icon">🐱</div>
+            <div class="category-label">動物</div>
+        </div>
+        <div class="category-item" onclick="enterChallenge('sport', '球類')">
+            <div class="category-icon">🏀</div>
+            <div class="category-label">球類</div>
+        </div>
+        <div class="category-item" onclick="enterChallenge('music', '樂器')">
+            <div class="category-icon">🎹</div>
+            <div class="category-label">樂器</div>
+        </div>
+        <div class="category-item" onclick="enterChallenge('trans', '交通')">
+            <div class="category-icon">🚗</div>
+            <div class="category-label">交通</div>
+        </div>
+        <div class="category-item" onclick="enterChallenge('build', '建築')">
+            <div class="category-icon">🏠</div>
+            <div class="category-label">建築</div>
+        </div>
+    </div>
+    <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+</div>
+    <div id="game-screen" class="screen">
+        <div class="info-bar">
+            <div class="info-item">目前遊戲: <span class="highlight" id="info-game-name">水果</span></div>
+            <button class="pause-btn" onclick="togglePause(false)">⏸️ 暫停</button>
+        </div>
+        <div class="challenge-card">
+            <div id="display-area" class="emoji-display">🍎</div>
+            <div id="countdown-hint" class="countdown-hint">請準備...</div>
+            <div id="answer-area" class="answer-text">?</div>
+            <div class="progress-bar-bg"><div id="progress-fill" class="progress-bar-fill"></div></div>
+        </div>
+        <button id="next-btn" class="btn" style="background: #ff4757; color: white; margin-top: 30px;">下一個</button><br>
+        
+        
+       <button onclick="handleBackFromPause()" class="btn back-btn">⬅️ 結束並回到上一頁</button>
+    </div>
+
+    <div id="rhythm-screen" class="screen">
+        <div class="info-bar">
+            <div class="info-item">目前遊戲: <span class="highlight">節奏拍手</span></div>
+            <div class="timer" id="timer-text">00:60</div>
+            <button class="pause-btn" onclick="togglePause(true)">⏸️ 暫停</button>
+        </div>
+        <div class="grid-container" id="hit-area">
+            <div id="box-1" class="grid-box">1</div>
+            <div id="box-2" class="grid-box">2</div>
+            <div id="box-4" class="grid-box">4</div>
+            <div id="box-3" class="grid-box">3</div>
+        </div>
+        <p id="score-text" style="font-size: 28px; font-weight: bold;">分數：0</p>
+    </div>
+
+    <div id="result-screen" class="screen">
+    <div class="result-card">
+        <h1>🎊 挑戰完成 🎊</h1>
+        <p style="font-size: 24px;">太棒了！您獲得了</p>
+        <div id="final-score" style="font-size: 80px; color: #ff9f43; font-weight: bold; margin: 20px 0;">0</div>
+        <p style="font-size: 24px; margin-bottom: 20px;">分</p>
+        <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+    </div>
+</div>
+
+<div id="body-result-screen" class="screen">
+    <div class="result-card">
+        <h1>🎊 運動完成 🎊</h1>
+        <p style="font-size: 24px; color: #2ed573; font-weight: bold;">太棒了！身體都動起來了！</p>
+        <div style="font-size: 100px; margin: 20px 0;">🧘‍♂️</div>
+        <button onclick="startBodyGame()" class="btn retry-btn">🔄 重新開始</button><br>
+        <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+    </div>
+</div>
+
+<div id="drum-game-screen" class="screen">
+    <div class="info-bar">
+        <div class="info-item">體智活動: <span class="highlight">節奏擊鼓王</span></div>
+        <div class="timer" id="drum-timer-text">01:00</div>
+        <button class="pause-btn" onclick="handleBackFromPause()">⬅️ 結束</button>
+    </div>
+    
+    <div class="challenge-card" id="drum-container" style="padding: 40px 10px;">
+        <div id="drum-icon" style="font-size: 160px; transition: transform 0.1s;">🥁</div>
+        <div id="drum-instruction" style="font-size: 50px; font-weight: bold; margin-top: 20px; color: #e67e22;">準備開始！</div>
+        <div id="drum-hint" style="font-size: 24px; color: #666; margin-top: 10px;">跟著老師的口令拍打</div>
+    </div>
+    
+    <p style="font-size: 20px; color: #7f8c8d; margin-top: 20px;">老師帶領：左手 ⬅️ / 右手 ➡️ / 雙手 👐</p>
+</div>
+
+<div id="drum-result-screen" class="screen">
+    <div class="result-card">
+        <h1>🎊 擊鼓表演完成 🎊</h1>
+        <p style="font-size: 24px; color: #e67e22; font-weight: bold;">大家都是優秀的鼓手！</p>
+        <div style="font-size: 100px; margin: 20px 0;">👏🥁👏</div>
+        
+        <button onclick="startDrumGame()" class="btn retry-btn" style="background: #e67e22;">🔄 重新開始擊鼓</button><br>
+        
+        <button onclick="showMainMenu()" class="btn back-btn">🏠 返回主選單</button>
+    </div>
+</div>
+
+<div id="light-result-screen" class="screen">
+    <div class="result-card">
+        <h1>🎊 挑戰完成 🎊</h1>
+        <p style="font-size: 24px; color: #2ed573; font-weight: bold;">太棒了！反應非常靈敏！</p>
+        <div style="font-size: 100px; margin: 20px 0;">🚦</div>
+        
+        <button onclick="startLightGame()" class="btn retry-btn">🔄 重新開始</button><br>
+        
+        <button onclick="showMainMenu()" class="btn back-btn">🏠 返回主選單</button>
+    </div>
+</div>
+
+    <div id="memory-screen" class="screen">
+        <div id="memory-difficulty-select">
+            <h1>🎯 選擇翻牌難度</h1>
+            <button onclick="initMemoryGame(6)" class="btn" style="background: #55efc4;">🟢 簡單 (6張)</button><br>
+            <button onclick="initMemoryGame(8)" class="btn" style="background: #74b9ff;">🔵 一般 (8張)</button><br>
+            <button onclick="initMemoryGame(10)" class="btn" style="background: #ff7675; color:white;">🔴 困難 (10張)</button><br>
+           
+        </div>
+        <div id="memory-game-area" style="display:none;">
+
+        
+            
+                <span id="memory-status">請翻開兩張牌</span>
+                <button class="pause-btn" onclick="startMemoryGame()">🔄 重選難度</button>
+            </div>
+            <div id="memory-grid" style="display: grid; grid-gap: 12px; width: 95%; max-width: 600px; margin: 20px auto;"></div>
+            <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+        </div>
+        
+    </div>
+
+    <div id="count-screen" class="screen">
+        <div class="info-bar">
+            <div id="count-progress" class="highlight">第 1 / 5 題</div>
+        </div>
+        <div class="challenge-card">
+            <div id="count-display-area" style="font-size: 80px; min-height: 150px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; padding: 20px;"></div>
+            <div style="font-size: 24px; color: #4a90e2; font-weight: bold;">畫面中有幾個？</div>
+            <div id="count-feedback" style="font-size: 22px; color: #ff4757; height: 35px; margin-top: 5px; font-weight: bold;"></div> 
+            
+            <div id="count-options" style="display: flex; justify-content: center; gap: 10px; margin-top: 15px;">
+                <button onclick="checkCount(1)" class="btn" style="width:75px; height:75px; padding:0;">1</button>
+                <button onclick="checkCount(2)" class="btn" style="width:75px; height:75px; padding:0;">2</button>
+                <button onclick="checkCount(3)" class="btn" style="width:75px; height:75px; padding:0;">3</button>
+                <button onclick="checkCount(4)" class="btn" style="width:75px; height:75px; padding:0;">4</button>
+            </div>
+        </div>
+        <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+    </div>
+
+    <div id="count-result-screen" class="screen">
+        <div class="result-card">
+            <h1>🎊 數量挑戰完成 🎊</h1>
+            <p style="font-size: 24px; color: #2ed573; font-weight: bold;">太棒了！您數得非常正確！</p>
+            <div style="font-size: 100px; margin: 20px 0;">🎯</div>
+            <button onclick="startCountGame()" class="btn retry-btn">🔄 再玩一次</button><br>
+            <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+        </div>
+    </div>
+    <div id="body-screen" class="screen">
+    <div class="info-bar">
+        <div class="info-item">目前遊戲: <span class="highlight">健康動動操</span></div>
+        <div class="timer" id="body-timer-text">01:00</div>
+        <button class="pause-btn" onclick="togglePause(false)">⏸️ 暫停</button>
+    </div>
+    
+    <div class="challenge-card">
+        <div id="body-display-emoji" class="emoji-display">🙆‍♂️</div>
+        <div id="body-display-text" style="font-size: 50px; color: #2f3542; font-weight: bold; margin-bottom: 20px;">準備好了嗎？</div>
+        <div class="progress-bar-bg"><div id="body-progress-fill" class="progress-bar-fill"></div></div>
+    </div>
+    <button onclick="location.reload()" class="btn back-btn">🏠 返回主選單</button>
+</div>
+
+    <script>
+
+    let lightTimer, lightGameInterval;
+let lightTimeLeft = 60;
+let isRedLight = true;
+
+let drumTimer, drumActionInterval;
+let drumTimeLeft = 60;
+const drumActions = [
+    { icon: '⬅️', text: '左手拍！', voice: '左手', color: '#3498db' },
+    { icon: '➡️', text: '右手拍！', voice: '右手', color: '#e74c3c' },
+    { icon: '👐', text: '雙手拍！', voice: '雙手一起拍', color: '#f1c40f' }
+];
+
+let phoneTimer;
+let phoneTimeLeft = 120;
+let targetNumber = "";
+let currentDialed = "";
+let phoneScore = 0; // 累積得分
+
+function startPhoneGame() {
+    hideAll();
+    phoneScore = 0; // 重置得分
+    phoneTimeLeft = 120;
+    currentDialed = "";
+    document.getElementById('phone-score').innerText = phoneScore;
+    document.getElementById('phone-game-screen').style.display = 'block';
+    
+    generateNewNumber(); // 產生第一組號碼
+
+    clearInterval(phoneTimer);
+    phoneTimer = setInterval(() => {
+        phoneTimeLeft--;
+        const mins = Math.floor(phoneTimeLeft / 60);
+        const secs = phoneTimeLeft % 60;
+        document.getElementById('phone-timer-text').innerText = `${mins}:${secs < 10 ? '0' + secs : secs}`;
+        if (phoneTimeLeft <= 0) endPhoneGame();
+    }, 1000);
+}
+
+function generateNewNumber() {
+    currentDialed = "";
+    document.getElementById('dialed-display').innerText = "";
+    // 產生隨機 10 碼電話
+    targetNumber = "09" + Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+    // 格式化顯示 (例如: 0912-345-678)
+    document.getElementById('target-phone-number').innerText = 
+        `${targetNumber.substring(0,4)}-${targetNumber.substring(4,7)}-${targetNumber.substring(7,10)}`;
+}
+
+function pressKey(num) {
+    if (currentDialed.length < 10) {
+        currentDialed += num;
+        document.getElementById('dialed-display').innerText = currentDialed;
+        // 撥號聲效
+        playSound(523.25, 0.05); 
+    }
+}
+
+function clearDial() {
+    currentDialed = "";
+    document.getElementById('dialed-display').innerText = "";
+}
+
+function checkPhone() {
+    if (currentDialed === targetNumber) {
+        // 答對了！
+        phoneScore++;
+        document.getElementById('phone-score').innerText = phoneScore;
+        
+        // 視覺與語音回饋
+        document.getElementById('dialed-display').style.color = "#0984e3";
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance("撥通了！做得好"));
+        
+        // 閃爍一下綠光表示成功
+        const card = document.querySelector('#phone-game-screen .challenge-card');
+        card.style.boxShadow = "0 0 30px #55efc4";
+        
+        setTimeout(() => {
+            card.style.boxShadow = "none";
+            document.getElementById('dialed-display').style.color = "#00b894";
+            generateNewNumber(); // 自動換下一組號碼
+        }, 1000);
+        
+    } else {
+        // 答錯了
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance("號碼不對喔，再檢查看看"));
+        clearDial();
+    }
+}
+
+function endPhoneGame() {
+    clearInterval(phoneTimer);
+    hideAll();
+    document.getElementById('final-phone-score').innerText = phoneScore;
+    document.getElementById('phone-result-screen').style.display = 'block';
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(`挑戰結束，您成功撥通了${phoneScore}通電話`));
+}
+
+function startDrumGame() {
+    hideAll();
+    isBodyMode = true; // 確保暫停功能可用
+    drumTimeLeft = 60;
+    document.getElementById('drum-game-screen').style.display = 'block';
+    
+    // 啟動倒數計時
+    clearInterval(drumTimer);
+    drumTimer = setInterval(() => {
+        drumTimeLeft--;
+        const el = document.getElementById('drum-timer-text');
+        if(el) el.innerText = `00:${drumTimeLeft < 10 ? '0' + drumTimeLeft : drumTimeLeft}`;
+        if (drumTimeLeft <= 0) endDrumGame();
+    }, 1000);
+
+    // 啟動節奏變換
+    nextDrumAction();
+}
+
+function nextDrumAction() {
+    if (!isBodyMode) return;
+
+    const action = drumActions[Math.floor(Math.random() * drumActions.length)];
+    const iconEl = document.getElementById('drum-icon');
+    const textEl = document.getElementById('drum-instruction');
+    const container = document.getElementById('drum-container');
+
+    // 更新畫面
+    iconEl.innerText = action.icon;
+    textEl.innerText = action.text;
+    textEl.style.color = action.color;
+    
+    // 加上縮放動畫效果，讓畫面像在「跳動」
+    iconEl.style.transform = "scale(1.2)";
+    setTimeout(() => { iconEl.style.transform = "scale(1)"; }, 1500);
+
+    // 語音與音效
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(action.voice));
+    playSound(400, 0.1); // 低沉的鼓聲感
+
+    // 隨機 3-5 秒更換下一個動作
+    clearTimeout(drumActionInterval);
+    drumActionInterval = setTimeout(nextDrumAction, Math.random() * 2000 + 3000);
+}
+
+function endDrumGame() {
+    isBodyMode = false;
+    clearInterval(drumTimer);
+    clearTimeout(drumActionInterval);
+    hideAll();
+    document.getElementById('drum-result-screen').style.display = 'block';
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance("表演結束，給自己拍拍手！"));
+}
+
+function startLightGame() {
+    hideAll();
+    isBodyMode = true; // 借用 bodyMode 的標記來處理暫停返回邏輯
+    lightTimeLeft = 60;
+    document.getElementById('light-game-screen').style.display = 'block';
+    
+    updateLightSignal(); // 初始化信號
+    
+    // 啟動倒數計時器
+    clearInterval(lightTimer);
+    lightTimer = setInterval(() => {
+        lightTimeLeft--;
+        document.getElementById('light-timer-text').innerText = `00:${lightTimeLeft < 10 ? '0' + lightTimeLeft : lightTimeLeft}`;
+        if (lightTimeLeft <= 0) endLightGame();
+    }, 1000);
+
+    // 啟動隨機切換燈號
+    changeLightRandomly();
+}
+
+function changeLightRandomly() {
+    if (!isBodyMode) return; // 離開遊戲就停止
+
+    // 隨機 3 到 6 秒切換一次燈號
+    let nextChange = Math.random() * 3000 + 3000;
+    lightGameInterval = setTimeout(() => {
+        updateLightSignal();
+        changeLightRandomly();
+    }, nextChange);
+}
+
+function updateLightSignal() {
+    isRedLight = !isRedLight;
+    const signal = document.getElementById('light-signal');
+    const text = document.getElementById('light-text');
+    const hint = document.getElementById('light-action-hint');
+    const container = document.getElementById('light-container');
+
+    if (isRedLight) {
+        signal.innerText = "🔴";
+        text.innerText = "停下來！";
+        text.style.color = "#ff4757";
+        hint.innerText = "老師帶領：保持不動";
+        container.style.boxShadow = "0 0 50px rgba(255, 71, 87, 0.5)";
+        playSound(200, 0.5); // 低音提示停止
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance("紅燈停"));
+    } else {
+        signal.innerText = "🟢";
+        text.innerText = "動一動！";
+        text.style.color = "#2ed573";
+        hint.innerText = "老師帶領：原地踏步";
+        container.style.boxShadow = "0 0 50px rgba(46, 213, 115, 0.5)";
+        playSound(800, 0.2); // 高音提示開始
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance("綠燈動一動"));
+    }
+}
+
+function endLightGame() {
+    // 1. 停止所有相關計時器
+    isBodyMode = false;
+    clearInterval(lightTimer);
+    clearTimeout(lightGameInterval);
+    
+    // 2. 切換到專屬畫面
+    hideAll();
+    document.getElementById('light-result-screen').style.display = 'block';
+    
+    // 3. 播放語音
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance("紅綠燈挑戰結束，您做得很好！"));
+}
+
+    // 顯示最外層選單
+function showMainMenu() {
+    hideAll();
+    document.getElementById('main-menu-screen').style.display = 'block';
+}
+
+// 顯示大類別選單 (腦力激盪 或 體智活動)
+function showSubMenu(type) {
+    hideAll();
+    if(type === 'brain') {
+        document.getElementById('brain-menu-screen').style.display = 'block';
+    } else if(type === 'body-logic') {
+        document.getElementById('body-logic-menu-screen').style.display = 'block';
+    }
+}
+
+function handleBackFromPause() {
+    // 1. 強制清除所有計時器與語音，確保完全停止
+    // 在函數最上方加入這兩行，確保紅綠燈會停止
+    clearInterval(phoneTimer);
+    clearInterval(lightTimer);
+    clearTimeout(lightGameInterval);
+    clearInterval(drumTimer);
+    clearTimeout(drumActionInterval);
+    clearTimeout(answerTimeout);
+    clearInterval(visualCountdownInterval);
+    clearInterval(rhythmTimer);
+    clearInterval(countdownTimer);
+    if(typeof bodyGameTimer !== 'undefined') clearInterval(bodyGameTimer);
+    if(typeof bodyTimer !== 'undefined') clearTimeout(bodyTimer);
+    window.speechSynthesis.cancel();
+
+    // 2. 關閉暫停遮罩
+    document.getElementById('pause-overlay').style.display = 'none';
+
+    // 3. 核心路徑判斷
+    hideAll(); 
+
+    if (currentType !== '') {
+        // 如果是在玩圖片辨別系列 -> 回到「圖片分類選單」
+        document.getElementById('category-screen').style.display = 'block';
+        currentType = ''; // 清空狀態
+    } else if (isRhythmMode || isBodyMode) {
+        // 關鍵修正：如果是節奏或動動操 -> 回到「體智活動選單」
+        document.getElementById('body-logic-menu-screen').style.display = 'block';
+        isRhythmMode = false;
+        isBodyMode = false;
+    } else {
+        // 翻牌、數量挑戰或其他 -> 回到「腦力激盪選單」
+        document.getElementById('brain-menu-screen').style.display = 'block';
+    }
+}
+
+    
+
+    function showCategoryMenu() {
+    hideAll();
+    document.getElementById('category-screen').style.display = 'block';
+}
+
+// 修正原本的 enterChallenge，確保它能隱藏次選單
+function enterChallenge(type, title) {
+    hideAll(); // 這會隱藏 category-screen
+    currentType = type; 
+    currentIndex = -1; 
+    isRhythmMode = false;
+    isBodyMode = false;
+    document.getElementById('info-game-name').innerText = title;
+    document.getElementById('game-screen').style.display = 'block';
+    showNextItem();
+}
+        // --- 基礎資料 ---
+        const dataLists = {
+            fruit: [ {e:"🍎", n:"蘋果"}, {e:"🍌", n:"香蕉"}, {e:"🍇", n:"葡萄"}, {e:"🍉", n:"西瓜"}, {e:"🍓", n:"草莓"}, {e:"🍍", n:"鳳梨"}, {e:"🍒", n:"櫻桃"}, {e:"🫐", n:"藍莓"}, {e:"🥭", n:"芒果"}, {e:"🥝", n:"奇異果"} ],
+            animal: [ {e:"🐶", n:"小狗"}, {e:"🐱", n:"小貓"}, {e:"🐰", n:"兔子"}, {e:"🐘", n:"大象"}, {e:"🦁", n:"獅子"}, {e:"🐷", n:"小豬"}, {e:"🐒", n:"猴子"}, {e:"🐸", n:"青蛙"}, {e:"🦊", n:"狐狸"}, {e:"🐭", n:"老鼠"} ],
+            sport: [ {e:"🏀", n:"籃球"}, {e:"⚽", n:"足球"}, {e:"⚾", n:"棒球"}, {e:"🏈", n:"橄欖球"}, {e:"🎱", n:"撞球"}, {e:"🏓", n:"乒乓球"}, {e:"⛳️", n:"高爾夫球"}, {e:"🏸", n:"羽毛球"} ],
+            music: [ {e:"🎹", n:"鋼琴"}, {e:"🎸", n:"吉他"}, {e:"🎻", n:"小提琴"}, {e:"🎤", n:"麥克風"}, {e:"🎷", n:"薩克斯風"}, {e:"🎺", n:"小號"} ],
+            trans: [ {e:"🚗", n:"汽車"}, {e:"🚌", n:"巴士"}, {e:"🚲", n:"腳踏車"}, {e:"🚒", n:"消防車"}, {e:"🚓", n:"警察車"}, {e:"🛵", n:"摩托車"}, {e:"✈️", n:"飛機"} ],
+            build: [ {e:"🏠", n:"房子"}, {e:"🏢", n:"大樓"}, {e:"🏫", n:"學校"}, {e:"⛪️", n:"教堂"}, {e:"🏥", n:"醫院"}, {e:"🏦", n:"銀行"}, {e:"⛩️", n:"神社"} ]
+        };
+
+        let currentType = '', currentIndex = 0, isRhythmMode = false, isPaused = false;
+        let score = 0, timeLeft = 60, lastBox = -1, rhythmTimer, countdownTimer, isBeat = false;
+        let answerTimeout, visualCountdownInterval, secondsLeft = 5;
+        // 在 script 標籤內的最上方找到變數定義處加入
+        let isBodyMode = false;
+
+        // 音效系統
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, duration, type='sine') {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); g.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // --- 通用畫面切換 ---
+        function hideAll() {
+    const screens = [
+        'main-menu-screen', 'brain-menu-screen', 'body-logic-menu-screen', 
+        'category-screen', 'game-screen', 'rhythm-screen', 'memory-screen',
+        'count-screen', 'body-screen', 'light-game-screen', 
+        'light-result-screen',// 在 screens 陣列中補上
+        'phone-game-screen', 'phone-result-screen', // <--- 務必加上這一行
+        'body-result-screen', 'result-screen', 'count-result-screen', 'drum-game-screen', 'drum-result-screen'
+    ];
+    screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+}
+
+
+        // --- 1. 分類挑戰邏輯 ---
+        function enterChallenge(type, title) {
+            hideAll();
+            currentType = type; currentIndex = -1; isRhythmMode = false;
+            document.getElementById('info-game-name').innerText = title;
+            document.getElementById('game-screen').style.display = 'block';
+            showNextItem();
+        }
+
+        document.getElementById('next-btn').onclick = showNextItem;
+
+        function showNextItem() {
+            const list = dataLists[currentType];
+            currentIndex = (currentIndex + 1) % list.length;
+            secondsLeft = 5;
+            startChallengeTimer();
+        }
+
+        // 新增：從暫停中恢復的計時邏輯
+function continueChallengeTimer() {
+    const item = dataLists[currentType][currentIndex];
+    const fill = document.getElementById('progress-fill');
+    
+    fill.style.transition = 'none';
+    
+    // 檢查恢復時是否已經進入紅色警戒
+    if(secondsLeft <= 2) {
+        fill.style.backgroundColor = '#ff4757';
+    }
+
+    setTimeout(() => {
+        fill.style.transition = `width ${secondsLeft}s linear`;
+        fill.style.width = '100%';
+    }, 50);
+
+    answerTimeout = setTimeout(() => {
+        document.getElementById('answer-area').innerText = item.n;
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(item.n));
+    }, secondsLeft * 1000);
+
+    visualCountdownInterval = setInterval(() => {
+        secondsLeft--;
+        // 倒數過程中也要檢查（預防從3秒恢復後跳到2秒的情況）
+        if(secondsLeft <= 2) {
+            fill.style.backgroundColor = '#ff4757';
+        }
+
+        if(secondsLeft > 0) {
+            document.getElementById('countdown-hint').innerText = `倒數 ${secondsLeft} 秒`;
+        } else {
+            clearInterval(visualCountdownInterval);
+        }
+    }, 1000);
+}
+
+// 修改原本的 startChallengeTimer
+function startChallengeTimer() {
+    clearTimeout(answerTimeout); 
+    clearInterval(visualCountdownInterval);
+    
+    secondsLeft = 5; 
+    const item = dataLists[currentType][currentIndex];
+    document.getElementById('display-area').innerText = item.e;
+    document.getElementById('answer-area').innerText = "?";
+    
+    const fill = document.getElementById('progress-fill');
+    fill.style.transition = 'none'; 
+    fill.style.width = '0%';
+    fill.style.backgroundColor = '#4a90e2'; // 1. 重設為藍色
+
+    setTimeout(() => { 
+        fill.style.transition = 'width 5s linear'; 
+        fill.style.width = '100%'; 
+    }, 50);
+
+    document.getElementById('countdown-hint').innerText = `倒數 5 秒`;
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance("請看圖"));
+
+    visualCountdownInterval = setInterval(() => {
+        secondsLeft--;
+        // 2. 檢查秒數變色
+        if(secondsLeft <= 2) {
+            fill.style.backgroundColor = '#ff4757'; // 剩下2秒變紅色
+        }
+        
+        if(secondsLeft > 0) {
+            document.getElementById('countdown-hint').innerText = `倒數 ${secondsLeft} 秒`;
+        } else {
+            clearInterval(visualCountdownInterval);
+        }
+    }, 1000);
+
+    answerTimeout = setTimeout(() => {
+        document.getElementById('answer-area').innerText = item.n;
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(item.n));
+    }, 5000);
+}
+        // --- 2. 拍手挑戰邏輯 ---
+        function startRhythm() {
+            hideAll();
+            isRhythmMode = true; score = 0; timeLeft = 60;
+            document.getElementById('rhythm-screen').style.display = 'block';
+            startTimers();
+        }
+
+        function startTimers() {
+            rhythmTimer = setInterval(nextBeat, 1200);
+            countdownTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-text').innerText = `00:${timeLeft<10?'0'+timeLeft:timeLeft}`;
+                if(timeLeft<=0) endGame();
+            }, 1000);
+        }
+
+        function nextBeat() {
+            if(isPaused) return;
+            document.querySelectorAll('.grid-box').forEach(b => b.classList.remove('active-box'));
+            let b = Math.floor(Math.random()*4)+1;
+            isBeat = true;
+            document.getElementById('box-'+b).classList.add('active-box');
+            playSound(200, 0.1);
+            setTimeout(() => isBeat = false, 800);
+        }
+
+        // 修改點擊判定邏輯
+document.getElementById('hit-area').onclick = function(event) {
+    // 1. 取得使用者點擊到的目標元素
+    const clickedElement = event.target;
+    
+    // 2. 檢查：必須在節拍內 (isBeat)、沒暫停 (!isPaused)，且點到的格子帶有 'active-box' 類別
+    if(isBeat && !isPaused && clickedElement.classList.contains('active-box')) {
+        // --- 點對了 ---
+        score += 10; 
+        document.getElementById('score-text').innerText = "分數：" + score;
+        
+        // 成功後立刻移除星星，防止同一拍重複點擊得分
+        clickedElement.classList.remove('active-box');
+        isBeat = false; 
+        
+        playSound(1000, 0.2); // 高音：正確
+    } else if (!isPaused && clickedElement.classList.contains('grid-box')) {
+        // --- 點錯了 (選配：如果要扣分或放錯誤音效可以加在這裡) ---
+       // playSound(200, 0.05); // 低音：錯誤提示
+    }
+};
+
+        function endGame() {
+    // 1. 停止所有計時器
+    clearInterval(rhythmTimer); 
+    clearInterval(countdownTimer);
+    
+    // 2. 切換畫面
+    hideAll();
+    document.getElementById('result-screen').style.display = 'block';
+    
+    // 3. 填入最終分數
+    document.getElementById('final-score').innerText = score;
+    
+    // 4. 播放勝利音效與語音
+    playSound(880, 0.3);
+    setTimeout(() => playSound(1100, 0.5), 200);
+    
+    // 語音會報出分數，增加成就感
+    const msg = `挑戰完成！您獲得了 ${score} 分`;
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(msg));
+}
+
+        // --- 3. 翻牌配對邏輯 ---
+        let flipped = [], matched = 0, canFlip = true, totalP = 0;
+        function startMemoryGame() {
+            hideAll();
+            document.getElementById('memory-screen').style.display = 'block';
+            document.getElementById('memory-difficulty-select').style.display = 'block';
+            document.getElementById('memory-game-area').style.display = 'none';
+        }
+
+        function initMemoryGame(count) {
+            const icons = ["🍎","🐶","🏀","🎹","🚗","🏠","🎈","🎨"];
+            totalP = count/2;
+            let deck = [...icons.slice(0, totalP), ...icons.slice(0, totalP)];
+            deck.sort(() => Math.random()-0.5);
+            
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(${count === 6 ? 3 : (count === 8 ? 4 : 5)}, 1fr)`;
+            
+            deck.forEach(emoji => {
+                const c = document.createElement('div');
+                c.className = 'card';
+                c.dataset.v = emoji;
+                c.innerHTML = '❓';
+                c.onclick = () => {
+                    if(!canFlip || c.classList.contains('flipped')) return;
+                    playSound(400, 0.1);
+                    c.classList.add('flipped'); c.innerText = c.dataset.v;
+                    flipped.push(c);
+                    if(flipped.length === 2) checkM();
+                };
+                grid.appendChild(c);
+            });
+            matched = 0;
+            document.getElementById('memory-difficulty-select').style.display = 'none';
+            document.getElementById('memory-game-area').style.display = 'block';
+            const statusText = document.getElementById('memory-status');
+    if(statusText) {
+        statusText.innerText = "請翻開兩張牌";
+        statusText.style.color = "#2c3e50";
+           }
+        }
+       
+        function checkM() {
+    canFlip = false;
+    const [a, b] = flipped;
+    // 抓取狀態文字元素
+    const statusText = document.getElementById('memory-status');
+
+    if (a.dataset.v === b.dataset.v) {
+        // --- 配對成功 ---
+        setTimeout(() => {
+            a.classList.add('matched');
+            b.classList.add('matched');
+            
+            // 強制更新文字與顏色
+            statusText.style.display = "block"; 
+            statusText.style.color = "#2ed573"; 
+            statusText.innerText = "⭐ 配對成功！";
+            
+            playSound(1000, 0.3);
+            flipped = [];
+            canFlip = true;
+            matched++;
+
+            if (matched === totalP) {
+                statusText.innerText = "🎊 恭喜全部通關！";
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance("恭喜通關"));
+            }
+        }, 500);
+    } else {
+        // --- 配對失敗 ---
+        // 1. 立刻顯示錯誤文字
+        statusText.style.display = "block";
+        statusText.style.color = "#ff4757"; // 強制變紅色
+        statusText.innerText = "❌ 不一樣喔，再試試！";
+        
+        // 2. 停頓 2 秒
+        setTimeout(() => {
+            a.classList.remove('flipped'); a.innerText = '❓';
+            b.classList.remove('flipped'); b.innerText = '❓';
+            
+            // 3. 恢復初始提示
+            statusText.innerText = "請再翻兩張牌";
+            statusText.style.color = "#2c3e50";
+            
+            flipped = [];
+            canFlip = true;
+        }, 2000); 
+    }
+}
+
+        // --- 4. 數量挑戰邏輯 ---
+        let countRound = 1, countAns = 0;
+        
+        function startCountGame() {
+            hideAll(); 
+            countRound = 1;
+            document.getElementById('count-screen').style.display = 'block';
+            nextCountQ();
+        }
+
+        function nextCountQ() {
+            if (countRound > 5) {
+                hideAll();
+                document.getElementById('count-result-screen').style.display = 'block';
+                playSound(880, 0.5);
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance("恭喜通關"));
+                return;
+            }
+            
+            document.getElementById('count-feedback').innerText = ""; // 清空反饋
+            document.getElementById('count-progress').innerText = `第 ${countRound} / 5 題`;
+            
+            const area = document.getElementById('count-display-area');
+            area.innerHTML = '';
+            
+            countAns = Math.floor(Math.random() * 4) + 1;
+            const iconPool = ["🍎", "🐱", "🚗", "⚽", "🐥", "🍓"];
+            const icon = iconPool[Math.floor(Math.random() * iconPool.length)];
+            
+            for (let i = 0; i < countAns; i++) {
+                area.innerHTML += `<span>${icon}</span>`;
+            }
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance("畫面中有幾個？"));
+        }
+
+        function checkCount(n) {
+            const feedback = document.getElementById('count-feedback');
+            if (n === countAns) {
+                feedback.innerText = "⭐ 太棒了！答對了！";
+                feedback.style.color = "#2ed573";
+                playSound(1000, 0.2);
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance("答對了"));
+                setTimeout(() => {
+                    countRound++;
+                    nextCountQ();
+                }, 800);
+            } else {
+                feedback.innerText = "❌ 不對喔，再數一次看看！";
+                feedback.style.color = "#ff4757";
+                playSound(200, 0.3);
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance("再數一次"));
+            }
+        }
+
+        // --- 暫停功能 ---
+        function togglePause(r) {
+    isPaused = true;
+    
+  // 在 togglePause 裡面加入這一行
+if (isBodyMode) {
+    clearInterval(bodyGameTimer); // 暫停 60 秒倒數
+    clearTimeout(bodyTimer);      // 暫停動作切換
+}
+    // 停止邏輯計時
+    clearTimeout(answerTimeout);
+    clearInterval(visualCountdownInterval);
+    if(r || isRhythmMode) { 
+        clearInterval(rhythmTimer); 
+        clearInterval(countdownTimer); 
+    }
+    if(typeof bodyTimer !== 'undefined') {
+        clearTimeout(bodyTimer); // 停止動動操的切換計時
+    }
+    // --- 關鍵修正：讓進度條停在當前位置 ---
+    const fill = document.getElementById('progress-fill');
+    const computedStyle = window.getComputedStyle(fill);
+    const currentWidth = computedStyle.getPropertyValue('width'); // 取得當前跑到的寬度
+    const bodyFill = document.getElementById('body-progress-fill');
+    if(bodyFill) {
+        const currentWidth = window.getComputedStyle(bodyFill).getPropertyValue('width');
+        bodyFill.style.transition = 'none';
+        bodyFill.style.width = currentWidth;
+    }
+    fill.style.transition = 'none'; // 移除動畫
+    fill.style.width = currentWidth; // 固定寬度
+
+    document.getElementById('pause-overlay').style.display = 'flex';
+}
+
+function resumeWithCountdown() {
+    document.getElementById('pause-content').style.display = 'none';
+    const c = document.getElementById('resume-countdown');
+    c.style.display = 'block';
+    
+    let s = 3; 
+    c.innerText = s;
+
+    // 初始音效與語音
+    playSound(400, 0.1, 'square'); 
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance("3"));
+
+    let itv = setInterval(() => {
+        s--;
+        
+        if(s > 0) {
+            // 倒數數字 2 和 1 的聲音
+            c.innerText = s;
+            playSound(400, 0.1, 'square'); 
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(s.toString()));
+        } else if (s === 0) {
+            // --- 重點修改：GO 的時刻 ---
+            c.innerText = "GO!";
+            c.style.color = "#2ed573"; // 變成綠色
+            
+            // 播放一個特別亮眼、頻率較高的開場音
+            playSound(1200, 0.4, 'sine'); 
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance("開始"));
+
+            // 稍微停頓一小段時間讓長輩看到 "GO!" 字樣，再關閉遮罩
+            setTimeout(() => {
+                clearInterval(itv);
+                document.getElementById('pause-overlay').style.display = 'none';
+                document.getElementById('pause-content').style.display = 'block';
+                c.style.display = 'none'; 
+                c.style.color = "#f1c40f"; // 把顏色改回原本的黃色供下次使用
+                isPaused = false;
+
+                // 恢復原本遊戲的計時
+                if (isRhythmMode) {
+        startTimers(); 
+    } else if (typeof isBodyMode !== 'undefined' && isBodyMode) {
+        startBodyCountdown(); // 恢復總時間倒數
+        
+        // --- 修正處：只重設鬧鐘，不立刻換題 ---
+        clearTimeout(bodyTimer); 
+        bodyTimer = setTimeout(() => {
+            if(!isPaused && isBodyMode) nextBodyAction();
+        }, 4000); 
+
+        // 讓進度條重新開始跑動畫
+        const bodyFill = document.getElementById('body-progress-fill');
+        if(bodyFill) {
+            bodyFill.style.transition = 'width 4s linear';
+            bodyFill.style.width = '100%';
+        }
+           // 2. 恢復身體動作切換 // 👈 關鍵：恢復動動操的切換！
+    } else if (document.getElementById('game-screen').style.display === 'block') {
+        continueChallengeTimer(); 
+    }
+    // --------------------
+}, 500); // 這裡的 500 毫秒是讓 GO 停留在螢幕上的時間
+        }
+    }, 1000);
+}
+
+let bodyParts = [
+    {e:"🙆‍♂️", n:"摸摸頭"}, {e:"👃", n:"摸摸鼻子"}, {e:"👂", n:"摸摸耳朵"}, 
+    {e:"💪", n:"摸摸肩膀"}, {e:"👐", n:"拍拍雙手"}, {e:"😊", n:"摸摸臉頰"}, 
+    {e:"👀", n:"指指眼睛"}, {e:"👄", n:"指指嘴巴"}
+];
+let bodyTimeLeft = 60;
+let bodyGameTimer; // 用來存 60 秒倒數的計時器
+
+function startBodyGame() {
+    hideAll();
+    isBodyMode = true; // 新增這行
+    isRhythmMode = false; // 新增這行
+    isPaused = false;
+    bodyTimeLeft = 60; // 重設時間
+
+    document.getElementById('body-screen').style.display = 'block';
+    document.getElementById('body-timer-text').innerText = "01:00";
+    
+    startBodyCountdown(); // 啟動總時間倒數
+    nextBodyAction();     // 啟動動作切換
+}
+
+function startBodyCountdown() {
+    clearInterval(bodyGameTimer);
+    bodyGameTimer = setInterval(() => {
+        if (!isPaused) {
+            bodyTimeLeft--;
+            let m = Math.floor(bodyTimeLeft / 60);
+            let s = bodyTimeLeft % 60;
+            document.getElementById('body-timer-text').innerText = 
+                `${m<10?'0'+m:m}:${s<10?'0'+s:s}`;
+            
+            if (bodyTimeLeft <= 0) {
+                endBodyGame();
+            }
+        }
+    }, 1000);
+}
+
+// 新增結束遊戲函數
+function endBodyGame() {
+    isBodyMode = false;
+    clearInterval(bodyGameTimer);
+    clearTimeout(bodyTimer);
+    hideAll();
+    // 使用原本現有的結果畫面
+    document.getElementById('body-result-screen').style.display = 'block'; 
+    playSound(880, 0.5);
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance("太棒了，運動完成，休息一下吧"));
+}
+
+function nextBodyAction() {
+    if(isPaused) return;
+    
+    // 隨機選一個動作
+    const action = bodyParts[Math.floor(Math.random() * bodyParts.length)];
+    
+    // 顯示畫面
+    document.getElementById('body-display-emoji').innerText = action.e;
+    document.getElementById('body-display-text').innerText = action.n;
+    
+    // 語音引導
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(action.n));
+
+    // 進度條動畫 (4秒換一次)
+    const fill = document.getElementById('body-progress-fill');
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    fill.style.backgroundColor = '#2ed573';
+
+    setTimeout(() => {
+        fill.style.transition = 'width 4s linear';
+        fill.style.width = '100%';
+    }, 50);
+
+    // 4秒後自動換下一個
+    bodyTimer = setTimeout(() => {
+        if(!isPaused) nextBodyAction();
+    }, 4000);
+}
+
+    </script>
+</body>
+</html>
